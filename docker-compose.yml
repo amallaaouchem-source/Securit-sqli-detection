@@ -1,0 +1,59 @@
+services:
+  db:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: local_root_only
+      MYSQL_DATABASE: sqli_lab
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./db/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -p\"$${MYSQL_ROOT_PASSWORD}\" --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  vulnerable:
+    build:
+      context: .
+      dockerfile: docker/php.Dockerfile
+      args:
+        APP_DIR: vulnerable
+    environment:
+      DB_HOST: db
+      DB_NAME: sqli_lab
+      DB_USER: vulnerable_app
+      DB_PASSWORD: vulnerable_local
+      APP_ENV: lab
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - vulnerable_logs:/var/log/app
+    ports:
+      - "127.0.0.1:8081:80"
+
+  secure:
+    build:
+      context: .
+      dockerfile: docker/php.Dockerfile
+      args:
+        APP_DIR: secure
+    environment:
+      DB_HOST: db
+      DB_NAME: sqli_lab
+      DB_USER: secure_app
+      DB_PASSWORD: secure_local
+      APP_ENV: lab
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - secure_logs:/var/log/app
+    ports:
+      - "127.0.0.1:8082:80"
+
+volumes:
+  mysql_data:
+  vulnerable_logs:
+  secure_logs:

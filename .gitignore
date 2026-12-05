@@ -1,0 +1,9 @@
+# Fichiers personnels (non publiés)
+MES_TACHES.md
+RAPPORT_NOTES.md
+README.md
+*.docx
+
+# Logs et fichiers locaux
+*.log
+.env
